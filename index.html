@@ -2379,12 +2379,13 @@
         let synced = false;
         if (isValidApiUrl(WEDDING_DATA.wishesApiUrl)) {
           try {
-            const res = await fetch(WEDDING_DATA.wishesApiUrl, {
+            await fetch(WEDDING_DATA.wishesApiUrl, {
               method: "POST",
+              mode: "no-cors",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify(entry),
             });
-            synced = res.ok;
+            synced = true;
           } catch {
             synced = false;
           }
@@ -2399,12 +2400,15 @@
           $("#rsvpName").value = guestName;
         }
 
+        if (synced) {
+          await new Promise((r) => setTimeout(r, 800));
+        }
         await loadWishes();
 
         const formMsg = $("#formMessage");
         if (formMsg) {
           formMsg.textContent = synced
-            ? "Terima kasih! Ucapan Anda sudah terkirim dan tampil untuk publik."
+            ? "Terima kasih! Ucapan Anda sudah dikirim ke daftar publik."
             : "Terima kasih! Ucapan tersimpan lokal (periksa wishesApiUrl agar tampil ke semua tamu).";
         }
         toast("Ucapan berhasil dikirim.");
