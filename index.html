@@ -2062,12 +2062,13 @@
         ],
         musicUrl: "musik.mp3",
         storageKey: "blackJavaWishesV1",
+        // Isi dengan URL endpoint publik (GET untuk ambil daftar, POST untuk simpan ucapan)
+        wishesApiUrl: "",
       };
 
       const $ = (s, root = document) => root.querySelector(s);
       const $$ = (s, root = document) => [...root.querySelectorAll(s)];
       const DEFAULT_TITLE = document.title;
-      const SENDER_KEY = `${WEDDING_DATA.storageKey}_senderId`;
 
       const toast = (message) => {
         const el = $("#toast");
@@ -2275,27 +2276,10 @@
         openLightbox(currentImg + 1),
       );
 
-      // RSVP & Ucapan (Privat: hanya terlihat oleh pengirim di browser ini)
-      function getSenderId() {
-        try {
-          let id = localStorage.getItem(SENDER_KEY);
-          if (!id) {
-            id =
-              typeof crypto !== "undefined" && crypto.randomUUID
-                ? crypto.randomUUID()
-                : `snd_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-            localStorage.setItem(SENDER_KEY, id);
-          }
-          return id;
-        } catch {
-          return "session_only";
-        }
-      }
-
-      const currentSenderId = getSenderId();
+      // RSVP & Ucapan (Publik: tampil untuk semua pengunjung via API + cache lokal)
       const wishList = $("#wishList");
 
-      function readSavedWishes() {
+      function readLocalWishes() {
         try {
           const parsed = JSON.parse(
             localStorage.getItem(WEDDING_DATA.storageKey) || "[]",
@@ -2306,24 +2290,44 @@
         }
       }
 
-      function loadWishes() {
+      function saveLocalWishes(list) {
+        try {
+          localStorage.setItem(WEDDING_DATA.storageKey, JSON.stringify(list));
+        } catch {
+          // Abaikan jika kuota penyimpanan penuh
+        }
+      }
+
+      async function fetchPublicWishes() {
+        if (!WEDDING_DATA.wishesApiUrl) return readLocalWishes();
+        try {
+          const res = await fetch(WEDDING_DATA.wishesApiUrl, {
+            cache: "no-store",
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : data.wishes || [];
+          saveLocalWishes(items);
+          return items;
+        } catch {
+          return readLocalWishes();
+        }
+      }
+
+      function renderWishes(items) {
         if (!wishList) return;
-        const mine = readSavedWishes().filter(
-          (w) => w && w.senderId === currentSenderId,
-        );
         wishList.replaceChildren();
 
-        if (!mine.length) {
+        if (!items.length) {
           const note = document.createElement("p");
           note.className = "muted";
           note.style.fontSize = "12px";
-          note.textContent =
-            "Ucapan bersifat privat — hanya Anda (pengirim) yang dapat melihat ucapan yang sudah dikirim.";
+          note.textContent = "Belum ada ucapan. Jadilah yang pertama mengirim doa.";
           wishList.appendChild(note);
           return;
         }
 
-        mine.forEach((w) => {
+        items.forEach((w) => {
           const entry = document.createElement("div");
           entry.className = "wish-entry";
 
@@ -2331,7 +2335,7 @@
           strong.textContent = String(w.name ?? "");
 
           const small = document.createElement("small");
-          small.textContent = ` · ${String(w.attendance ?? "")} (${String(w.count ?? "1")} tamu) · Privat`;
+          small.textContent = ` · ${String(w.attendance ?? "")} (${String(w.count ?? "1")} tamu)`;
 
           const p = document.createElement("p");
           p.textContent = String(w.message ?? "");
@@ -2340,13 +2344,20 @@
           wishList.appendChild(entry);
         });
       }
+
+      async function loadWishes() {
+        const items = await fetchPublicWishes();
+        renderWishes(items);
+      }
       loadWishes();
 
-      $("#rsvpForm")?.addEventListener("submit", (e) => {
+      $("#rsvpForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
         const entry = {
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          senderId: currentSenderId,
           name: ($("#rsvpName")?.value || "").trim(),
           attendance: $("#attendance")?.value || "Hadir",
           count: $("#guestCount")?.value || "1",
@@ -2354,26 +2365,39 @@
           createdAt: new Date().toISOString(),
         };
 
-        const saved = readSavedWishes();
-        saved.unshift(entry);
-        try {
-          localStorage.setItem(WEDDING_DATA.storageKey, JSON.stringify(saved));
-        } catch {
-          toast("Penyimpanan lokal penuh.");
+        let synced = false;
+        if (WEDDING_DATA.wishesApiUrl) {
+          try {
+            const res = await fetch(WEDDING_DATA.wishesApiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(entry),
+            });
+            synced = res.ok;
+          } catch {
+            synced = false;
+          }
         }
+
+        const localList = readLocalWishes();
+        localList.unshift(entry);
+        saveLocalWishes(localList);
 
         e.target.reset();
         if (guestName && $("#rsvpName")) {
           $("#rsvpName").value = guestName;
         }
-        loadWishes();
+
+        await loadWishes();
 
         const formMsg = $("#formMessage");
         if (formMsg) {
-          formMsg.textContent =
-            "Terima kasih! Ucapan Anda tersimpan dan hanya terlihat oleh Anda.";
+          formMsg.textContent = synced
+            ? "Terima kasih! Ucapan Anda sudah terkirim dan tampil untuk publik."
+            : "Terima kasih! Ucapan tersimpan lokal (hubungkan wishesApiUrl agar tampil ke semua tamu).";
         }
         toast("Ucapan berhasil dikirim.");
+        if (submitBtn) submitBtn.disabled = false;
       });
 
       // Salin Teks
