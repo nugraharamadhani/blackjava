@@ -2206,22 +2206,53 @@
         window.open(url, "_blank", "noopener");
       });
 
+      const DEFAULT_TITLE = document.title;
+
+      function getGuestName() {
+        const params = new URLSearchParams(location.search);
+        let raw = params.get("to") ?? params.get("nama") ?? "";
+      
+        if (!raw && location.hash.length > 1) {
+          const hashParams = new URLSearchParams(location.hash.slice(1));
+          raw = hashParams.get("to") ?? hashParams.get("nama") ?? "";
+        }
+      
+        return raw.replace(/\+/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
+      }
+      
+      const guestName = getGuestName();
+      if (guestName) {
+        $("#guestName").textContent = guestName;
+        document.title = `${guestName} — ${DEFAULT_TITLE}`;
+        const rsvpNameInput = $("#rsvpName");
+        if (rsvpNameInput && !rsvpNameInput.value.trim()) {
+          rsvpNameInput.value = guestName;
+        }
+      }
+      
       const wishList = $("#wishList");
       function loadWishes() {
         const saved = JSON.parse(
           localStorage.getItem(WEDDING_DATA.storageKey) || "[]",
         );
-        wishList.innerHTML = saved
-          .map(
-            (w) => `
-            <div class="wish-entry">
-              <strong>${w.name}</strong>
-              <small> · ${w.attendance} (${w.count} tamu)</small>
-              <p>${w.message}</p>
-            </div>
-          `,
-          )
-          .join("");
+        wishList.replaceChildren();
+      
+        saved.forEach((w) => {
+          const entry = document.createElement("div");
+          entry.className = "wish-entry";
+      
+          const strong = document.createElement("strong");
+          strong.textContent = String(w.name ?? "");
+      
+          const small = document.createElement("small");
+          small.textContent = ` · ${String(w.attendance ?? "")} (${String(w.count ?? "1")} tamu)`;
+      
+          const p = document.createElement("p");
+          p.textContent = String(w.message ?? "");
+      
+          entry.append(strong, small, p);
+          wishList.appendChild(entry);
+        });
       }
       loadWishes();
 
