@@ -2062,8 +2062,7 @@
         ],
         musicUrl: "musik.mp3",
         storageKey: "blackJavaWishesV1",
-        // Isi dengan URL endpoint publik (GET untuk ambil daftar, POST untuk simpan ucapan)
-        wishesApiUrl: "https://script.google.com/macros/s/AKfycbz_h4o6WjsWz-p-fihxGH1r3gbjdiLhJNVA4TatAc-3adyWYP3aFTOp-jXS67noMVcQDA/exec",
+        wishesApiUrl: "https://script.google.com/macros/s/GANTI_DENGAN_URL_DEPLOY_KAMU/exec",
       };
 
       const $ = (s, root = document) => root.querySelector(s);
@@ -2276,8 +2275,17 @@
         openLightbox(currentImg + 1),
       );
 
-      // RSVP & Ucapan (Publik: tampil untuk semua pengunjung via API + cache lokal)
+      // RSVP & Ucapan (Publik via Google Apps Script + cache lokal)
       const wishList = $("#wishList");
+
+      function isValidApiUrl(url) {
+        return (
+          typeof url === "string" &&
+          /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(
+            url.trim(),
+          )
+        );
+      }
 
       function readLocalWishes() {
         try {
@@ -2299,7 +2307,9 @@
       }
 
       async function fetchPublicWishes() {
-        if (!WEDDING_DATA.wishesApiUrl) return readLocalWishes();
+        if (!isValidApiUrl(WEDDING_DATA.wishesApiUrl)) {
+          return readLocalWishes();
+        }
         try {
           const res = await fetch(WEDDING_DATA.wishesApiUrl, {
             cache: "no-store",
@@ -2322,7 +2332,8 @@
           const note = document.createElement("p");
           note.className = "muted";
           note.style.fontSize = "12px";
-          note.textContent = "Belum ada ucapan. Jadilah yang pertama mengirim doa.";
+          note.textContent =
+            "Belum ada ucapan. Jadilah yang pertama mengirim doa.";
           wishList.appendChild(note);
           return;
         }
@@ -2366,11 +2377,11 @@
         };
 
         let synced = false;
-        if (WEDDING_DATA.wishesApiUrl) {
+        if (isValidApiUrl(WEDDING_DATA.wishesApiUrl)) {
           try {
             const res = await fetch(WEDDING_DATA.wishesApiUrl, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify(entry),
             });
             synced = res.ok;
@@ -2394,7 +2405,7 @@
         if (formMsg) {
           formMsg.textContent = synced
             ? "Terima kasih! Ucapan Anda sudah terkirim dan tampil untuk publik."
-            : "Terima kasih! Ucapan tersimpan lokal (hubungkan wishesApiUrl agar tampil ke semua tamu).";
+            : "Terima kasih! Ucapan tersimpan lokal (periksa wishesApiUrl agar tampil ke semua tamu).";
         }
         toast("Ucapan berhasil dikirim.");
         if (submitBtn) submitBtn.disabled = false;
