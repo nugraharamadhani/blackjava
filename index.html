@@ -2066,39 +2066,64 @@
 
       const $ = (s, root = document) => root.querySelector(s);
       const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+      const DEFAULT_TITLE = document.title;
 
       const toast = (message) => {
         const el = $("#toast");
+        if (!el) return;
         el.textContent = message;
         el.classList.add("show");
         clearTimeout(toast.timer);
         toast.timer = setTimeout(() => el.classList.remove("show"), 2500);
       };
 
-      const guestParam = new URLSearchParams(location.search).get("to");
-      if (guestParam && guestParam.trim())
-        $("#guestName").textContent = guestParam.trim().slice(0, 100);
+      function getGuestName() {
+        const params = new URLSearchParams(location.search);
+        let raw = params.get("to") ?? params.get("nama") ?? "";
+
+        if (!raw && location.hash.length > 1) {
+          const hashParams = new URLSearchParams(location.hash.slice(1));
+          raw = hashParams.get("to") ?? hashParams.get("nama") ?? "";
+        }
+
+        return raw
+          .replace(/\+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 100);
+      }
+
+      const guestName = getGuestName();
+      if (guestName) {
+        const guestEl = $("#guestName");
+        if (guestEl) guestEl.textContent = guestName;
+        document.title = `${guestName} — ${DEFAULT_TITLE}`;
+
+        const rsvpNameInput = $("#rsvpName");
+        if (rsvpNameInput && !rsvpNameInput.value.trim()) {
+          rsvpNameInput.value = guestName;
+        }
+      }
 
       // Inisialisasi Audio & Tombol Musik
       const music = $("#bgMusic");
       const musicBtn = $("#musicBtn");
-      if (WEDDING_DATA.musicUrl) {
+      if (music && WEDDING_DATA.musicUrl) {
         music.src = WEDDING_DATA.musicUrl;
       }
 
       function openInvitation() {
-        $("#cover").classList.add("opened");
-        $("#mainContent").classList.add("visible");
-        $("#bottomNav").classList.add("visible");
+        $("#cover")?.classList.add("opened");
+        $("#mainContent")?.classList.add("visible");
+        $("#bottomNav")?.classList.add("visible");
         document.body.classList.remove("locked");
-        musicBtn.classList.add("visible");
+        musicBtn?.classList.add("visible");
 
-        // Putar musik otomatis saat undangan dibuka
         if (music) {
           music
             .play()
             .then(() => {
-              musicBtn.classList.add("playing");
+              musicBtn?.classList.add("playing");
             })
             .catch((error) => {
               console.log("Autoplay dicegah oleh browser:", error);
@@ -2107,7 +2132,7 @@
 
         setTimeout(
           () =>
-            $("#home").scrollIntoView({
+            $("#home")?.scrollIntoView({
               behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
                 ? "auto"
                 : "smooth",
@@ -2115,10 +2140,10 @@
           180,
         );
       }
-      $("#openInvite").addEventListener("click", openInvitation);
+      $("#openInvite")?.addEventListener("click", openInvitation);
 
-      // Kontrol Play/Pause manual via tombol musik di pojok layar
-      musicBtn.addEventListener("click", async () => {
+      musicBtn?.addEventListener("click", async () => {
+        if (!music) return;
         try {
           if (music.paused) {
             await music.play();
@@ -2127,7 +2152,7 @@
             music.pause();
             musicBtn.classList.remove("playing");
           }
-        } catch (err) {
+        } catch {
           toast("Gagal memutar audio.");
         }
       });
@@ -2136,17 +2161,17 @@
       const navItems = $$(".bottom-nav .nav-item");
 
       function highlightNav() {
-        let scrollY = window.pageYOffset;
+        const scrollY = window.pageYOffset;
         sections.forEach((current) => {
           const sectionHeight = current.offsetHeight;
           const sectionTop = current.offsetTop - 150;
           const sectionId = current.getAttribute("id");
           if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
             navItems.forEach((item) => {
-              item.classList.remove("active");
-              if (item.getAttribute("href") === "#" + sectionId) {
-                item.classList.add("active");
-              }
+              item.classList.toggle(
+                "active",
+                item.getAttribute("href") === "#" + sectionId,
+              );
             });
           }
         });
@@ -2169,32 +2194,42 @@
       function updateCountdown() {
         let diff = target - Date.now();
         if (diff <= 0) {
-          $("#days").textContent = "00";
-          $("#hours").textContent = "00";
-          $("#minutes").textContent = "00";
-          $("#seconds").textContent = "00";
+          ["#days", "#hours", "#minutes", "#seconds"].forEach((sel) => {
+            const el = $(sel);
+            if (el) el.textContent = "00";
+          });
           return;
         }
-        $("#days").textContent = String(Math.floor(diff / 86400000)).padStart(
-          3,
-          "0",
-        );
+        const daysEl = $("#days");
+        const hoursEl = $("#hours");
+        const minsEl = $("#minutes");
+        const secsEl = $("#seconds");
+        if (daysEl)
+          daysEl.textContent = String(Math.floor(diff / 86400000)).padStart(
+            3,
+            "0",
+          );
         diff %= 86400000;
-        $("#hours").textContent = String(Math.floor(diff / 3600000)).padStart(
-          2,
-          "0",
-        );
-        $("#minutes").textContent = String(
-          Math.floor(diff / 60000) % 60,
-        ).padStart(2, "0");
-        $("#seconds").textContent = String(
-          Math.floor(diff / 1000) % 60,
-        ).padStart(2, "0");
+        if (hoursEl)
+          hoursEl.textContent = String(Math.floor(diff / 3600000)).padStart(
+            2,
+            "0",
+          );
+        if (minsEl)
+          minsEl.textContent = String(Math.floor(diff / 60000) % 60).padStart(
+            2,
+            "0",
+          );
+        if (secsEl)
+          secsEl.textContent = String(Math.floor(diff / 1000) % 60).padStart(
+            2,
+            "0",
+          );
       }
       updateCountdown();
       setInterval(updateCountdown, 1000);
 
-      $("#calendarBtn").addEventListener("click", () => {
+      $("#calendarBtn")?.addEventListener("click", () => {
         const title = encodeURIComponent("Pernikahan Arkan & Naura");
         const details = encodeURIComponent(
           "Mohon doa restu dan kehadiran Anda di pernikahan Arkan & Naura.",
@@ -2206,75 +2241,97 @@
         window.open(url, "_blank", "noopener");
       });
 
-      const DEFAULT_TITLE = document.title;
+      // Lightbox Galeri
+      let currentImg = 0;
+      const lightbox = $("#lightbox");
+      const lightboxImg = $("#lightboxImg");
+      function openLightbox(idx) {
+        if (!lightbox || !lightboxImg) return;
+        currentImg =
+          ((idx % WEDDING_DATA.gallery.length) + WEDDING_DATA.gallery.length) %
+          WEDDING_DATA.gallery.length;
+        lightboxImg.src = WEDDING_DATA.gallery[currentImg];
+        lightbox.classList.add("open");
+      }
+      $$(".gallery-item").forEach((btn) =>
+        btn.addEventListener("click", () =>
+          openLightbox(Number(btn.dataset.index || 0)),
+        ),
+      );
+      $("#lightboxClose")?.addEventListener("click", () =>
+        lightbox?.classList.remove("open"),
+      );
+      $("#lightboxPrev")?.addEventListener("click", () =>
+        openLightbox(currentImg - 1),
+      );
+      $("#lightboxNext")?.addEventListener("click", () =>
+        openLightbox(currentImg + 1),
+      );
 
-      function getGuestName() {
-        const params = new URLSearchParams(location.search);
-        let raw = params.get("to") ?? params.get("nama") ?? "";
-      
-        if (!raw && location.hash.length > 1) {
-          const hashParams = new URLSearchParams(location.hash.slice(1));
-          raw = hashParams.get("to") ?? hashParams.get("nama") ?? "";
-        }
-      
-        return raw.replace(/\+/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
-      }
-      
-      const guestName = getGuestName();
-      if (guestName) {
-        $("#guestName").textContent = guestName;
-        document.title = `${guestName} — ${DEFAULT_TITLE}`;
-        const rsvpNameInput = $("#rsvpName");
-        if (rsvpNameInput && !rsvpNameInput.value.trim()) {
-          rsvpNameInput.value = guestName;
-        }
-      }
-      
+      // RSVP & Ucapan
       const wishList = $("#wishList");
+      function readSavedWishes() {
+        try {
+          const parsed = JSON.parse(
+            localStorage.getItem(WEDDING_DATA.storageKey) || "[]",
+          );
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
       function loadWishes() {
-        const saved = JSON.parse(
-          localStorage.getItem(WEDDING_DATA.storageKey) || "[]",
-        );
+        if (!wishList) return;
+        const saved = readSavedWishes();
         wishList.replaceChildren();
-      
+
         saved.forEach((w) => {
           const entry = document.createElement("div");
           entry.className = "wish-entry";
-      
+
           const strong = document.createElement("strong");
           strong.textContent = String(w.name ?? "");
-      
+
           const small = document.createElement("small");
           small.textContent = ` · ${String(w.attendance ?? "")} (${String(w.count ?? "1")} tamu)`;
-      
+
           const p = document.createElement("p");
           p.textContent = String(w.message ?? "");
-      
+
           entry.append(strong, small, p);
           wishList.appendChild(entry);
         });
       }
       loadWishes();
 
-      $("#rsvpForm").addEventListener("submit", (e) => {
+      $("#rsvpForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const entry = {
-          name: $("#rsvpName").value.trim(),
-          attendance: $("#attendance").value,
-          count: $("#guestCount").value,
-          message: $("#message").value.trim(),
+          name: ($("#rsvpName")?.value || "").trim(),
+          attendance: $("#attendance")?.value || "Hadir",
+          count: $("#guestCount")?.value || "1",
+          message: ($("#message")?.value || "").trim(),
         };
-        const saved = JSON.parse(
-          localStorage.getItem(WEDDING_DATA.storageKey) || "[]",
-        );
+        const saved = readSavedWishes();
         saved.unshift(entry);
-        localStorage.setItem(WEDDING_DATA.storageKey, JSON.stringify(saved));
+        try {
+          localStorage.setItem(WEDDING_DATA.storageKey, JSON.stringify(saved));
+        } catch {
+          toast("Penyimpanan lokal penuh.");
+        }
         e.target.reset();
+        if (guestName && $("#rsvpName")) {
+          $("#rsvpName").value = guestName;
+        }
         loadWishes();
+        const formMsg = $("#formMessage");
+        if (formMsg) formMsg.textContent = "Terima kasih atas ucapan dan doanya!";
         toast("Ucapan berhasil dikirim.");
       });
 
       async function copyText(text) {
+        if (!text) return;
         try {
           await navigator.clipboard.writeText(text);
           toast("Berhasil disalin.");
@@ -2287,18 +2344,21 @@
       );
 
       const backTop = $("#backTop");
+      const progress = $("#progress");
       window.addEventListener(
         "scroll",
         () => {
           const y = window.scrollY;
-          backTop.classList.toggle("visible", y > 500);
-          $("#progress").style.width =
-            (y / (document.documentElement.scrollHeight - innerHeight)) * 100 +
-            "%";
+          backTop?.classList.toggle("visible", y > 500);
+          const maxScroll = document.documentElement.scrollHeight - innerHeight;
+          if (progress) {
+            progress.style.width =
+              maxScroll > 0 ? (y / maxScroll) * 100 + "%" : "0%";
+          }
         },
         { passive: true },
       );
-      backTop.addEventListener("click", () =>
+      backTop?.addEventListener("click", () =>
         window.scrollTo({ top: 0, behavior: "smooth" }),
       );
     </script>
