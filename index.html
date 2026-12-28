@@ -101,6 +101,8 @@
       .section-inner {
         max-width: 1120px;
         margin: auto;
+        position: relative;
+        z-index: 2;
       }
       .section-heading {
         text-align: center;
@@ -181,6 +183,41 @@
         background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
       }
 
+      /* === ANIMASI DAUN BERJATUHAN === */
+      .leaf-layer {
+        pointer-events: none;
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        overflow: hidden;
+      }
+      .falling-leaf {
+        position: absolute;
+        top: -10vh;
+        opacity: 0;
+        color: var(--gold);
+        animation: leafFall linear infinite;
+        will-change: transform, opacity;
+      }
+      @keyframes leafFall {
+        0% {
+          transform: translate3d(0, 0, 0) rotate(0deg)
+            scale(var(--leaf-scale, 1));
+          opacity: 0;
+        }
+        12% {
+          opacity: 0.45;
+        }
+        85% {
+          opacity: 0.3;
+        }
+        100% {
+          transform: translate3d(65px, 115vh, 0) rotate(280deg)
+            scale(var(--leaf-scale, 1));
+          opacity: 0;
+        }
+      }
+
       /* === BOTTOM NAVBAR STYLES === */
       .bottom-nav {
         position: fixed;
@@ -236,7 +273,7 @@
         stroke: var(--champagne);
       }
 
-      /* === COVER / SAMPUL (LOGO & TEKS DI TENGAH) === */
+      /* === COVER / SAMPUL === */
       .cover {
         position: fixed;
         inset: 0;
@@ -255,6 +292,15 @@
           opacity 1s var(--ease),
           visibility 1s;
         overflow: hidden;
+      }
+      .cover::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.1;
+        background-repeat: repeat;
+        background-size: 380px 380px;
       }
       .cover.opened {
         opacity: 0;
@@ -347,20 +393,6 @@
         margin-top: 4px;
         text-align: center;
       }
-      .gold-dust {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-      }
-      .dust {
-        position: absolute;
-        width: 2px;
-        height: 2px;
-        border-radius: 50%;
-        background: var(--champagne);
-        opacity: 0;
-        animation: dust 7s linear infinite;
-      }
       .cover .btn {
         min-width: 190px;
       }
@@ -379,10 +411,12 @@
         text-transform: uppercase;
       }
 
-      /* === MAIN CONTENT & HERO (TERPUSAT) === */
+      /* === MAIN CONTENT & HERO === */
       .main-content {
         opacity: 0;
         transition: opacity 1s;
+        position: relative;
+        z-index: 2;
       }
       .main-content.visible {
         opacity: 1;
@@ -674,7 +708,6 @@
         transform: scale(1.05);
       }
 
-      /* === COUNTDOWN BERSIH TANPA GARIS JELEK === */
       .countdown {
         background: #0c0b09;
         text-align: center;
@@ -998,7 +1031,7 @@
       }
 
       .gift {
-        background: var(--bg-cream);
+        background: #0e0d0b;
       }
       .gift-grid {
         display: grid;
@@ -1012,7 +1045,7 @@
         border: 1px solid var(--line);
         background: linear-gradient(145deg, #1b1914, #0d0d0c);
         text-align: center;
-        box-shadow: 0 10px 26px rgba(44, 62, 44, 0.06);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -1020,24 +1053,24 @@
       }
       .gift-card h3 {
         font: 600 28px var(--serif);
-        color: var(--sage-deep);
+        color: var(--champagne);
         margin: 6px 0 10px;
       }
       .bank-label {
         font-size: 9px;
         letter-spacing: 0.2em;
-        color: var(--sage-dark);
+        color: var(--gold);
         text-transform: uppercase;
         font-weight: 600;
       }
       .account-number {
         font: 600 22px var(--serif);
         letter-spacing: 0.06em;
-        color: var(--sage-deep);
+        color: var(--ivory);
         margin: 8px 0 4px;
       }
       .recipient {
-        color: var(--text-muted);
+        color: var(--gray);
         font-size: 12px;
         margin-bottom: 16px;
       }
@@ -1046,8 +1079,8 @@
         height: 150px;
         margin: 20px auto 14px;
         padding: 8px;
-        border: 1px dashed var(--white);
-        background: var(--bg-cream);
+        border: 1px dashed var(--gold);
+        background: var(--ivory);
         display: grid;
         place-items: center;
       }
@@ -1199,9 +1232,6 @@
         opacity: 1;
         transform: translate(-50%, 0);
       }
-      .hidden {
-        display: none !important;
-      }
 
       @keyframes rise {
         from {
@@ -1220,22 +1250,6 @@
         }
         50% {
           transform: translateY(-8px);
-        }
-      }
-      @keyframes dust {
-        0% {
-          transform: translateY(20px);
-          opacity: 0;
-        }
-        20% {
-          opacity: 0.7;
-        }
-        80% {
-          opacity: 0.5;
-        }
-        100% {
-          transform: translateY(-100vh) translateX(30px);
-          opacity: 0;
         }
       }
       @keyframes heroZoom {
@@ -1263,6 +1277,12 @@
         }
         to {
           height: 15px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .leaf-layer {
+          display: none;
         }
       }
 
@@ -1341,10 +1361,9 @@
         }
         .couple-grid {
           grid-template-columns: 1fr;
-          gap: 20px; /* Jarak antar kartu lebih rapat & rapi */
+          gap: 20px;
           text-align: center;
         }
-
         .ampersand {
           position: relative;
           left: 0;
@@ -1357,11 +1376,9 @@
           display: block;
           font-size: 36px;
         }
-
         .person {
           text-align: center;
         }
-
         .portrait-wrap {
           margin: 0 auto 16px;
         }
@@ -1400,14 +1417,6 @@
           grid-template-columns: repeat(2, 1fr);
           gap: 14px 0;
         }
-        .count-cell:nth-child(2) {
-          border-right: 1px solid var(--line);
-        }
-        .count-cell:nth-child(3),
-        .count-cell:nth-child(4) {
-          border-top: 1px solid var(--line);
-          padding-top: 14px;
-        }
         .event-grid,
         .gift-grid {
           grid-template-columns: 1fr;
@@ -1432,11 +1441,11 @@
   <body class="locked">
     <div class="grain"></div>
     <div class="progress" id="progress"></div>
+    <div class="leaf-layer" id="leafLayer" aria-hidden="true"></div>
 
     <!-- Halaman Cover dengan Logo PNG di Tengah -->
     <div class="cover" id="cover" aria-label="Sampul undangan">
       <div class="cover-frame"></div>
-      <div class="gold-dust" id="dust"></div>
       <div class="cover-content">
         <img class="cover-mark" src="logo.png" alt="Ornamen Gunungan Jawa" />
         <div class="cover-kicker">The Wedding Invitation</div>
@@ -1453,7 +1462,7 @@
       <div class="corner-word">A celebration of love · Java heritage</div>
     </div>
 
-    <!-- Bottom Navigation Bar Mengambang (Floating) -->
+    <!-- Bottom Navigation Bar Mengambang -->
     <nav class="bottom-nav" id="bottomNav">
       <a href="#couple" class="nav-item active">
         <svg viewBox="0 0 24 24">
@@ -1522,7 +1531,7 @@
         </div>
       </section>
 
-      <section class="section intro" id="opening">
+      <section class="section intro section-batik" id="opening">
         <div class="section-inner section-heading reveal">
           <div class="eyebrow">A note from our hearts</div>
           <div class="ornament-line">✦</div>
@@ -1538,7 +1547,7 @@
         </div>
       </section>
 
-      <section class="section couple" id="couple">
+      <section class="section couple section-batik" id="couple">
         <div class="section-inner">
           <div class="section-heading reveal">
             <div class="eyebrow">The people behind the promise</div>
@@ -1582,7 +1591,7 @@
         </div>
       </section>
 
-      <section class="section story" id="story">
+      <section class="section story section-batik" id="story">
         <div class="section-inner">
           <div class="section-heading reveal">
             <div class="eyebrow">Written in the stars</div>
@@ -1667,8 +1676,7 @@
         </div>
       </section>
 
-      <!-- Countdown dengan Border Kotak Angka (Bersih Tanpa Garis Samping) -->
-      <section class="section countdown" id="countdown">
+      <section class="section countdown section-batik" id="countdown">
         <div class="section-inner reveal">
           <div class="eyebrow">Until our forever begins</div>
           <div class="section-heading">
@@ -1702,7 +1710,7 @@
         </div>
       </section>
 
-      <section class="section events" id="events">
+      <section class="section events section-batik" id="events">
         <div class="section-inner">
           <div class="section-heading reveal">
             <div class="eyebrow">Join our celebration</div>
@@ -1751,7 +1759,7 @@
         </div>
       </section>
 
-      <section class="section dress" id="dress">
+      <section class="section dress section-batik" id="dress">
         <div class="section-inner">
           <div class="dress-content">
             <div class="dress-image reveal">
@@ -1855,11 +1863,11 @@
         </div>
       </section>
 
-      <section class="section wishes" id="wishes">
+      <section class="section wishes section-batik" id="wishes">
         <div class="section-inner">
           <div class="section-heading reveal">
             <div class="eyebrow">Leave a little love</div>
-            <h2>Wishes & <em>RSVP</em></h2>
+            <h2>Wishes &amp; <em>RSVP</em></h2>
             <p>Doa dan ucapan Anda akan menjadi bagian indah dari hari kami.</p>
           </div>
           <div class="wishes-layout">
@@ -1932,11 +1940,11 @@
         </div>
       </section>
 
-      <section class="section gift" id="gift">
+      <section class="section gift section-batik" id="gift">
         <div class="section-inner">
           <div class="section-heading reveal">
             <div class="eyebrow">A thoughtful gesture</div>
-            <h2>Wedding <em class="accent">Gift</em></h2>
+            <h2>Wedding <em class="gold">Gift</em></h2>
             <p>
               Doa restu Anda merupakan hadiah terindah. Namun, jika ingin
               berbagi tanda kasih, kami menyediakan pilihan Amplop Digital,
@@ -1962,7 +1970,6 @@
                 <div class="bank-label">Instant Payment</div>
                 <h3>Amplop Digital</h3>
                 <div class="qris-box">
-                  <!-- Ganti src dengan file qris.png milik Anda -->
                   <img
                     src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=QRIS-ARKAN-NAURA-2027"
                     alt="QRIS Amplop Digital Arkan & Naura"
@@ -1980,7 +1987,7 @@
                 <div class="bank-label">Send a Gift</div>
                 <h3>Kirim Kado</h3>
                 <p class="muted">Kirimkan kado fisik ke alamat mempelai:</p>
-                <p style="color: var(--sage-deep); font-weight: 500">
+                <p style="color: var(--champagne); font-weight: 500">
                   Keluarga Arkan &amp; Naura<br />Jl. Raya Kedungwuni No. 10<br />Kedungwuni,
                   Pekalongan
                 </p>
@@ -1998,7 +2005,7 @@
 
       <section class="thanks" id="thanks">
         <div class="thanks-inner reveal">
-          <div class="eyebrow">With love & gratitude</div>
+          <div class="eyebrow">With love &amp; gratitude</div>
           <h2>Thank <span>You</span></h2>
           <p>
             Merupakan kehormatan dan kebahagiaan bagi kami apabila
@@ -2039,7 +2046,6 @@
     </div>
     <div class="toast" id="toast" role="status"></div>
 
-    <!-- Elemen Audio Musik "A Thousand Years" (musik.mp3) -->
     <audio id="bgMusic" loop preload="auto">
       <source src="musik.mp3" type="audio/mp3" />
     </audio>
@@ -2062,7 +2068,8 @@
         ],
         musicUrl: "musik.mp3",
         storageKey: "blackJavaWishesV1",
-        wishesApiUrl: "https://script.google.com/macros/s/AKfycbzpZ8obCT6_i-qEfeXs2b_nkk3mjdrE9lPUQ2QJuphvl8z5W7GKtw2G4jdOf2XCAAMAFQ/exec",
+        wishesApiUrl:
+          "https://script.google.com/macros/s/AKfycbzpZ8obCT6_i-qEfeXs2b_nkk3mjdrE9lPUQ2QJuphvl8z5W7GKtw2G4jdOf2XCAAMAFQ/exec",
       };
 
       const $ = (s, root = document) => root.querySelector(s);
@@ -2078,15 +2085,36 @@
         toast.timer = setTimeout(() => el.classList.remove("show"), 2500);
       };
 
+      // Animasi daun berjatuhan
+      const leafLayer = $("#leafLayer");
+      const leafSVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/></svg>`;
+      if (
+        leafLayer &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        for (let i = 0; i < 12; i++) {
+          const leaf = document.createElement("div");
+          leaf.className = "falling-leaf";
+          leaf.innerHTML = leafSVG;
+          leaf.style.left = Math.random() * 100 + "vw";
+          leaf.style.animationDuration = 10 + Math.random() * 10 + "s";
+          leaf.style.animationDelay =
+            "-" + (Math.random() * 12).toFixed(2) + "s";
+          leaf.style.setProperty(
+            "--leaf-scale",
+            (0.6 + Math.random() * 0.7).toFixed(2),
+          );
+          leafLayer.appendChild(leaf);
+        }
+      }
+
       function getGuestName() {
         const params = new URLSearchParams(location.search);
         let raw = params.get("to") ?? params.get("nama") ?? "";
-
         if (!raw && location.hash.length > 1) {
           const hashParams = new URLSearchParams(location.hash.slice(1));
           raw = hashParams.get("to") ?? hashParams.get("nama") ?? "";
         }
-
         return raw
           .replace(/\+/g, " ")
           .replace(/\s+/g, " ")
@@ -2099,14 +2127,12 @@
         const guestEl = $("#guestName");
         if (guestEl) guestEl.textContent = guestName;
         document.title = `${guestName} — ${DEFAULT_TITLE}`;
-
         const rsvpNameInput = $("#rsvpName");
         if (rsvpNameInput && !rsvpNameInput.value.trim()) {
           rsvpNameInput.value = guestName;
         }
       }
 
-      // Inisialisasi Audio & Tombol Musik
       const music = $("#bgMusic");
       const musicBtn = $("#musicBtn");
       if (music && WEDDING_DATA.musicUrl) {
@@ -2123,12 +2149,8 @@
         if (music) {
           music
             .play()
-            .then(() => {
-              musicBtn?.classList.add("playing");
-            })
-            .catch((error) => {
-              console.log("Autoplay dicegah oleh browser:", error);
-            });
+            .then(() => musicBtn?.classList.add("playing"))
+            .catch(() => {});
         }
 
         setTimeout(
@@ -2158,29 +2180,29 @@
         }
       });
 
-      // Highlight Navigasi Aktif
       const sections = $$("main section[id]");
       const navItems = $$(".bottom-nav .nav-item");
+      window.addEventListener(
+        "scroll",
+        () => {
+          const scrollY = window.pageYOffset;
+          sections.forEach((current) => {
+            const sectionHeight = current.offsetHeight;
+            const sectionTop = current.offsetTop - 150;
+            const sectionId = current.getAttribute("id");
+            if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+              navItems.forEach((item) => {
+                item.classList.toggle(
+                  "active",
+                  item.getAttribute("href") === "#" + sectionId,
+                );
+              });
+            }
+          });
+        },
+        { passive: true },
+      );
 
-      function highlightNav() {
-        const scrollY = window.pageYOffset;
-        sections.forEach((current) => {
-          const sectionHeight = current.offsetHeight;
-          const sectionTop = current.offsetTop - 150;
-          const sectionId = current.getAttribute("id");
-          if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-            navItems.forEach((item) => {
-              item.classList.toggle(
-                "active",
-                item.getAttribute("href") === "#" + sectionId,
-              );
-            });
-          }
-        });
-      }
-      window.addEventListener("scroll", highlightNav, { passive: true });
-
-      // Animasi Reveal
       const observer = new IntersectionObserver(
         (entries) =>
           entries.forEach((entry) => {
@@ -2193,7 +2215,6 @@
       );
       $$(".reveal").forEach((el) => observer.observe(el));
 
-      // Countdown Timer
       const target = new Date(WEDDING_DATA.date.start).getTime();
       function updateCountdown() {
         let diff = target - Date.now();
@@ -2206,36 +2227,25 @@
           if (msg) msg.textContent = "Hari bahagia telah tiba";
           return;
         }
-        const daysEl = $("#days");
-        const hoursEl = $("#hours");
-        const minsEl = $("#minutes");
-        const secsEl = $("#seconds");
-        if (daysEl)
-          daysEl.textContent = String(Math.floor(diff / 86400000)).padStart(
-            3,
-            "0",
-          );
+        $("#days").textContent = String(Math.floor(diff / 86400000)).padStart(
+          3,
+          "0",
+        );
         diff %= 86400000;
-        if (hoursEl)
-          hoursEl.textContent = String(Math.floor(diff / 3600000)).padStart(
-            2,
-            "0",
-          );
-        if (minsEl)
-          minsEl.textContent = String(Math.floor(diff / 60000) % 60).padStart(
-            2,
-            "0",
-          );
-        if (secsEl)
-          secsEl.textContent = String(Math.floor(diff / 1000) % 60).padStart(
-            2,
-            "0",
-          );
+        $("#hours").textContent = String(Math.floor(diff / 3600000)).padStart(
+          2,
+          "0",
+        );
+        $("#minutes").textContent = String(
+          Math.floor(diff / 60000) % 60,
+        ).padStart(2, "0");
+        $("#seconds").textContent = String(
+          Math.floor(diff / 1000) % 60,
+        ).padStart(2, "0");
       }
       updateCountdown();
       setInterval(updateCountdown, 1000);
 
-      // Simpan ke Google Calendar
       $("#calendarBtn")?.addEventListener("click", () => {
         const title = encodeURIComponent("Pernikahan Arkan & Naura");
         const details = encodeURIComponent(
@@ -2248,7 +2258,6 @@
         window.open(url, "_blank", "noopener");
       });
 
-      // Lightbox Galeri
       let currentImg = 0;
       const lightbox = $("#lightbox");
       const lightboxImg = $("#lightboxImg");
@@ -2275,9 +2284,7 @@
         openLightbox(currentImg + 1),
       );
 
-      // RSVP & Ucapan (Publik via Google Apps Script + cache lokal)
       const wishList = $("#wishList");
-
       function isValidApiUrl(url) {
         return (
           typeof url === "string" &&
@@ -2286,7 +2293,6 @@
           )
         );
       }
-
       function readLocalWishes() {
         try {
           const parsed = JSON.parse(
@@ -2297,19 +2303,13 @@
           return [];
         }
       }
-
       function saveLocalWishes(list) {
         try {
           localStorage.setItem(WEDDING_DATA.storageKey, JSON.stringify(list));
-        } catch {
-          // Abaikan jika kuota penyimpanan penuh
-        }
+        } catch {}
       }
-
       async function fetchPublicWishes() {
-        if (!isValidApiUrl(WEDDING_DATA.wishesApiUrl)) {
-          return readLocalWishes();
-        }
+        if (!isValidApiUrl(WEDDING_DATA.wishesApiUrl)) return readLocalWishes();
         try {
           const res = await fetch(WEDDING_DATA.wishesApiUrl, {
             cache: "no-store",
@@ -2323,11 +2323,9 @@
           return readLocalWishes();
         }
       }
-
       function renderWishes(items) {
         if (!wishList) return;
         wishList.replaceChildren();
-
         if (!items.length) {
           const note = document.createElement("p");
           note.className = "muted";
@@ -2337,25 +2335,19 @@
           wishList.appendChild(note);
           return;
         }
-
         items.forEach((w) => {
           const entry = document.createElement("div");
           entry.className = "wish-entry";
-
           const strong = document.createElement("strong");
           strong.textContent = String(w.name ?? "");
-
           const small = document.createElement("small");
           small.textContent = ` · ${String(w.attendance ?? "")} (${String(w.count ?? "1")} tamu)`;
-
           const p = document.createElement("p");
           p.textContent = String(w.message ?? "");
-
           entry.append(strong, small, p);
           wishList.appendChild(entry);
         });
       }
-
       async function loadWishes() {
         const items = await fetchPublicWishes();
         renderWishes(items);
@@ -2366,7 +2358,6 @@
         e.preventDefault();
         const submitBtn = e.target.querySelector('button[type="submit"]');
         if (submitBtn) submitBtn.disabled = true;
-
         const entry = {
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           name: ($("#rsvpName")?.value || "").trim(),
@@ -2375,7 +2366,6 @@
           message: ($("#message")?.value || "").trim(),
           createdAt: new Date().toISOString(),
         };
-
         let synced = false;
         if (isValidApiUrl(WEDDING_DATA.wishesApiUrl)) {
           try {
@@ -2390,21 +2380,13 @@
             synced = false;
           }
         }
-
         const localList = readLocalWishes();
         localList.unshift(entry);
         saveLocalWishes(localList);
-
         e.target.reset();
-        if (guestName && $("#rsvpName")) {
-          $("#rsvpName").value = guestName;
-        }
-
-        if (synced) {
-          await new Promise((r) => setTimeout(r, 800));
-        }
+        if (guestName && $("#rsvpName")) $("#rsvpName").value = guestName;
+        if (synced) await new Promise((r) => setTimeout(r, 800));
         await loadWishes();
-
         const formMsg = $("#formMessage");
         if (formMsg) {
           formMsg.textContent = synced
@@ -2415,7 +2397,6 @@
         if (submitBtn) submitBtn.disabled = false;
       });
 
-      // Salin Teks
       async function copyText(text) {
         if (!text) return;
         try {
@@ -2429,7 +2410,6 @@
         btn.addEventListener("click", () => copyText(btn.dataset.copy)),
       );
 
-      // Progress Scroll & Back to Top
       const backTop = $("#backTop");
       const progress = $("#progress");
       window.addEventListener(
